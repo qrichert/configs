@@ -14,15 +14,15 @@
     (a test lands with the change it pins). Split only what you could
     revert alone.
 - Never start the Docker daemon; only use it if already running.
-- Keep the machine usable while you work: I use it at the same time,
-  and unbounded test suites, builds and browsers fill RAM and swap and
-  max the CPU. Before heavy jobs (test suites, builds, Playwright,
-  browsers, databases), check the machine's cores, RAM and current
-  load, then run them under `nice -n 15`, one at a time, with workers
-  sized to leave room (never all cores), and never several production
-  builds side by side. Stop the servers and browsers you start when
-  done. Any agent you drive (e.g. Codex) gets the same rules in its
-  prompt.
+- Keep the machine usable while you work: I use it at the same time, and
+  unbounded test suites, builds and browsers fill RAM and swap and max
+  the CPU. Run heavy jobs (test suites, builds, Playwright, browsers,
+  databases) under `nice -n 15`, one at a time, and never several
+  production builds side by side. Niceness is the only throttle: leave
+  worker counts at the runner's default, because `nice` already keeps
+  the machine responsive and a worker cap only stretches the run. Stop
+  the servers and browsers you start when done. Any agent you drive
+  (e.g. Codex) gets the same rules in its prompt.
 - Use the project's package manager to manipulate dependencies. NEVER
   change dependencies manually.
 - A question gets an answer, not an edit. When I ask a question,
