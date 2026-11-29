@@ -105,11 +105,13 @@ Codex drifts:
   restructuring what they didn't name), Codex says so and stops before
   implementing it. (Codex once started merging rows on the pilot's
   misreading without a word; the user wanted it to push back.)
-- Keep the machine usable: the user works on it during the turn. Check
-  its cores, RAM and load first, then run test suites, builds,
-  Playwright, browsers and databases under `nice -n 15`, one at a time,
-  with workers sized to leave room (never all cores), never several
-  production builds side by side, and stop what you start. Pixel
+- Keep the machine usable: the user works on it during the turn. Run
+  test suites, builds, Playwright, browsers and databases under
+  `nice -n 15`, one at a time, never several production builds side by
+  side, and stop what you start. Niceness is the only throttle: leave
+  worker counts at the runner's default, because `nice` already keeps
+  the machine responsive and a worker cap (e.g. one Playwright worker)
+  only stretches the run. Pixel
   comparisons across commits build one commit at a time. (A turn that
   built four commits and ran parallel suites once filled a laptop's RAM
   and swap and made it unusable.)
@@ -133,8 +135,12 @@ ran every gate twice because lint came last.)
 
 - Targeted tests: those covering the changed behavior, plus every test
   Codex writes or must fix, as often as iterating needs. For E2E that
-  means cases, not files: `--grep` on the cases the change adds or
-  touches.
+  means cases, not files: `--grep` on the cases that prove new
+  behavior. An existing case whose only change is routing through a
+  helper those new cases already prove (e.g. "open the settings page
+  first") is not run locally: list it as not run, for the user. (Moving
+  a form once dragged ~75 rerouted cases into local runs; E2E became
+  most of the feature's wall time and re-proved one helper.)
 - An edit needs no test only where typecheck covers it (a URL built by
   a typed helper with its own unit test); a hand-edited string needs
   its targeted test.
@@ -148,10 +154,38 @@ ran every gate twice because lint came last.)
   its report; the pilot approves it for Codex's next turn, or runs it
   itself (`nice -n 15`, output to a file, read only the summary) and
   forwards the failures.
-- Per change, at most one full backend and one full web run, last,
-  after review settles. A second only when substantial, deep failures
-  make rerunning everything the better bet. Full E2E only on the
-  user's go; otherwise list it as not run, for the user or CI.
+- A full suite needs a reason the targeted runs can't cover: "at most
+  one" is a cap, not a default. Tests break only through what they
+  import, so where the runner can follow imports, the final gate is
+  the affected set, not the full suite (Vitest's `--changed` runs
+  every test importing a changed file, directly or not). A full run is
+  justified only where reach bypasses imports: files read at runtime
+  (shared case files, fixtures), test setup or config, dependency
+  upgrades; and, for runners with no such flag (Django), changes to
+  widely shared code such as models or migrations. Say which reason
+  applies when proposing one. (A full web run after a two-caller
+  signature change took 6 minutes and found nothing that lint's
+  typecheck and three test files hadn't.)
+- A justified "full run" means the rest of the suite, not all of it:
+  run only the modules that haven't passed on the current code, and
+  list the ones that already did (from the turn's logs) to subtract
+  them. (A full backend run once restarted 2,000 tests that had passed
+  minutes before, to reach the 1,200 that never ran.)
+- When a full run is justified: at most one per suite, last, after
+  review settles. A second only when substantial, deep failures make
+  rerunning everything the better bet. Full E2E only on the user's go;
+  otherwise list it as not run, for the user. Never trigger CI
+  workflows (e.g. `gh workflow run`): CI time is limited and the user
+  spends it.
+- Order gates by cost and by how likely a later edit throws them away.
+  The implementation turn runs lint, targeted backend modules and the
+  affected web tests. E2E cases and screen captures run once per
+  commit, after the reviews and their fixes settle, in the same final
+  step as any justified full suite; never in the implementation turn,
+  since a review fix in the code they cover would force a rerun.
+  After that, rerun an E2E case only if a later edit touches what it
+  covers. (A change once ran its E2E cases before review, then again
+  after the review fix.)
 - Checkouts on one machine share the E2E ports. Before E2E, check the
   ports themselves (`lsof -i :<port>`), not process names. If another
   run holds them, wait in one blocking loop capped at ~15 minutes, then
