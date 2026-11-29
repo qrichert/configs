@@ -8,8 +8,11 @@
     touch it, and don't report on or worry about staging state (`MM`,
     index vs working drift, etc.).
   - Never pile several commits into the working tree. On a multi-commit
-    plan, make one commit's changes, hand them off with a commit message,
-    and wait for me to commit before starting the next.
+    plan, make one commit's changes, hand them off with a commit
+    message, and wait for me to commit before starting the next.
+  - A commit is a revert unit: what you'd revert together stays together
+    (a test lands with the change it pins). Split only what you could
+    revert alone.
 - Never start the Docker daemon; only use it if already running.
 - Keep the machine usable while you work: I use it at the same time,
   and unbounded test suites, builds and browsers fill RAM and swap and

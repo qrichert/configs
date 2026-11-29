@@ -57,6 +57,9 @@ reasoning, no side quests.
   - Staging is the user's review mechanism: staged = reviewed. Never
     touch it, and don't report on or worry about staging state (`MM`,
     index vs working drift, etc.).
+  - A commit is a revert unit: what you'd revert together stays together
+    (a test lands with the change it pins). Split only what you could
+    revert alone.
 - Never start the Docker daemon; only use it if already running.
 - Use the project's package manager to manipulate dependencies. NEVER
   change dependencies manually.
