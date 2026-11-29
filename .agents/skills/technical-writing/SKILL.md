@@ -23,6 +23,10 @@ correctness alone does not establish that the writing belongs there.
 
 ## Draft to fit
 
+- For English prose, aim for a low Flesch–Kincaid grade level: use
+  everyday words and short, connected sentences. Keep technical terms
+  when readers need them, and explain unfamiliar ones. Simplify the
+  wording without losing meaning or precision.
 - Don't put edge cases into titles, introductions or overviews. Use
   titles, headings, and one-line API summaries to describe the common
   case. Explain the exception in the body if readers need it.
