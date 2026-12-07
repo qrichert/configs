@@ -122,6 +122,17 @@ Codex drifts:
   it, for every touched screen, loaded and loading, at desktop and
   390px, with intended differences listed one by one. jsdom has no
   layout, so unit tests check structure only.
+- A new form or dialog copies the closest existing one (layout,
+  components, labels, descriptions, hints, popups, footer); a bespoke
+  layout is never an option to offer. The pilot looks at every
+  screenshot, sends them to the user, and commits UI only after the
+  user's OK. (A rate editor shipped with a bespoke one-line layout that
+  sol built, astra reviewed twice and an E2E passed, because nobody
+  looked at it rendered: "a major red flag and major failure".)
+- Before relaying a spec's questions to the user, drop every one whose
+  answer wouldn't change the build, and say what each kept one
+  decides. Never ask whether to support a case the design already
+  covers.
 
 ### Test budget
 
@@ -154,11 +165,25 @@ ran every gate twice because lint came last.)
   its report; the pilot approves it for Codex's next turn, or runs it
   itself (`nice -n 15`, output to a file, read only the summary) and
   forwards the failures.
+- Gate every implementation and fix turn with the test files the turn
+  touched (or that cover the changed behavior), named explicitly:
+  `just test <file>` for the web, the touched test modules or classes
+  for the backend. Never write `--changed`, "the modules you touched
+  or reached", or any suite into a turn's gates: in a codebase where
+  shared modules are imported everywhere, those are broad runs, not
+  targeted ones. (Putting web `--changed` and "every backend module
+  touched or reached" into nearly every implementation and fix prompt
+  ran 4,000–5,000 web tests and 1,000–2,000 backend tests per turn for
+  days, and overheated the user's laptop: "isn't that a rule repeated
+  many times".)
 - A full suite needs a reason the targeted runs can't cover: "at most
   one" is a cap, not a default. Tests break only through what they
   import, so where the runner can follow imports, the final gate is
   the affected set, not the full suite (Vitest's `--changed` runs
-  every test importing a changed file, directly or not). A full run is
+  every test importing a changed file, directly or not). That affected
+  set is itself a broad run: once per feature at most, last, after
+  review settles, with the user's go, in place of a full run, never
+  per turn. A full run is
   justified only where reach bypasses imports: files read at runtime
   (shared case files, fixtures), test setup or config, dependency
   upgrades; and, for runners with no such flag (Django), changes to
@@ -178,8 +203,9 @@ ran every gate twice because lint came last.)
   workflows (e.g. `gh workflow run`): CI time is limited and the user
   spends it.
 - Order gates by cost and by how likely a later edit throws them away.
-  The implementation turn runs lint, targeted backend modules and the
-  affected web tests. E2E cases and screen captures run once per
+  The implementation turn runs lint and the touched test files (backend
+  and web), never the affected set or `--changed`. E2E cases and
+  screen captures run once per
   commit, after the reviews and their fixes settle, in the same final
   step as any justified full suite; never in the implementation turn,
   since a review fix in the code they cover would force a rerun.
