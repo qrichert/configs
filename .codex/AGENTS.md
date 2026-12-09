@@ -61,6 +61,10 @@ reasoning, no side quests.
     (a test lands with the change it pins). Split only what you could
     revert alone.
 - Never start the Docker daemon; only use it if already running.
+- Never add a dependency without my explicit approval for that
+  dependency. Name it when requesting approval. General approval of a
+  plan or implementation does not count, even if the dependency appears
+  in the plan.
 - Use the project's package manager to manipulate dependencies. NEVER
   change dependencies manually.
 - Create and install user skills in `~/.agents/skills` unless I
@@ -82,6 +86,10 @@ reasoning, no side quests.
 
 ## Git
 
+- After completing a substantive change that warrants a commit, include
+  a full suggested commit message in the final response without waiting
+  to be asked. Skip this for trivial edits and tasks that do not produce
+  changes to commit.
 - Always provide full commit message when asked for one (title + body +
   optional footers), unless specifically asked for just a title.
 - Breaking changes should include a `BREAKING CHANGE:` note.
