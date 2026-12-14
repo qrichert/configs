@@ -94,6 +94,7 @@
 	rbc = rebase --continue
 	rbic = rebase --interactive --rebase-merges --autosquash --committer-date-is-author-date
 	rbfix = rebase --rebase-merges --autosquash --committer-date-is-author-date
+	rbfixuser = rebase --rebase-merges --autosquash --committer-date-is-author-date --exec 'git commit --amend --no-edit --author="$(git config user.name) <$(git config user.email)>"'
 
 	rs = restore
 	rss = restore --staged
