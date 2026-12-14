@@ -1,6 +1,6 @@
 ---
 name: pilot-codex
-description: Drive an existing Codex CLI session turn by turn on the user's behalf (relay prompts, read results, report back). Use when the user asks Claude to pilot, drive, relay to, or "ask" a Codex session, usually given a `codex resume <id>` line.
+description: Drive a Codex CLI session turn by turn on the user's behalf (relay prompts, read results, report back), resuming the session the user gives or creating one when none is given. Use when the user asks Claude to pilot, drive, relay to, or "ask" a Codex session, usually given a `codex resume <id>` line.
 ---
 
 # Pilot Codex
@@ -40,6 +40,29 @@ echo "exit=$?" >> "$S/codex-<n>.log"
   quotes survive, and stdin is never left open.
 - After launch, check the start once:
   `grep -m4 -E "^(model|reasoning effort|warning|error)" <log>`.
+
+### No session given
+
+When the user gives no session id, create one: don't ask, and don't
+hunt through old sessions for a match (an old one is the wrong one).
+The first turn runs `codex exec` without `resume`, and every later turn
+resumes the id it prints:
+
+```sh
+nice -n 15 codex exec -C <repo> -s danger-full-access \
+  -m <model> -c model_reasoning_effort='"<effort>"' \
+  -c model_auto_compact_token_limit=150000 \
+  - -o "$S/codex-1.md" < "$S/prompt-1.md" > "$S/codex-1.log" 2>&1
+```
+
+- `-s` is set only here: `resume` keeps the mode recorded at creation,
+  so this is the one chance to choose it.
+- Take the id from the log's `session id:` line (add it to the start
+  check's `grep`) and give it to the user, who can then reach the
+  thread too.
+- A new session knows nothing: its first prompt is the full brief (the
+  user's words, the pilot context, the task, the standing rules), not
+  the status question.
 - Read only `-o` output. Open the log only on a non-zero exit.
 - Start a background `sleep 1800` with each turn: "never poll" must not
   mean blind for hours. If it fires while the turn still runs, check
@@ -55,6 +78,12 @@ decisions through. Mechanical turns (implementing an approved plan,
 applying fixups) get the smaller model, where the big one burns tokens
 for nothing. Concrete models change between Codex releases: ask the
 user which ones fill each role if it is unclear.
+
+Today that is `gpt-6.3-astra` at `xhigh` for thinking turns and
+`gpt-6.1-sol` at `high` for mechanical ones. Never the 6.2 models: they
+burn about 40% more tokens. Pin these even when a session's history
+shows another model. Concrete models change between Codex releases: ask
+the user which ones fill each role if it is unclear.
 
 `resume` uses the config default, not the session's model, so pass
 `-m` and `model_reasoning_effort` on every turn, the first included.
@@ -80,9 +109,11 @@ in the prompt are the only guardrail.
 
 ## Prompt rules
 
-The first turn asks for status only ("status question, do not edit
-files"): goal, decisions (settled and open), what is committed or in the
-working tree, what remains, what waits on the user.
+The first turn of a resumed session asks for status only ("status
+question, do not edit files"): goal, decisions (settled and open), what
+is committed or in the working tree, what remains, what waits on the
+user. A created session starts with the brief instead (see "No session
+given").
 
 Put the standing rules in the first working prompt; repeat them only if
 Codex drifts:
