@@ -24,26 +24,10 @@ prefix_rule(
     pattern=[
         "git",
         [
-            "commit",
             "push",
-            "add",
-            "reset",
-            "rebase",
-            "history",
-            "merge",
-            "cherry-pick",
-            "revert",
-            "restore",
-            "checkout",
-            "switch",
-            "stash",
-            "tag",
-            "clean",
-            "rm",
-            "mv",
-            "apply",
+            "history"
         ],
     ],
     decision="forbidden",
-    justification="Git is read-only for Codex in this workspace.",
+    justification="Git `push` equates to user validation and `history` is insidious.",
 )
