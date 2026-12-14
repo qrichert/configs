@@ -23,6 +23,10 @@
   the machine responsive and a worker cap only stretches the run. Stop
   the servers and browsers you start when done. Any agent you drive
   (e.g. Codex) gets the same rules in its prompt.
+- Never cut a test run's output (`| tail`, `| head`) where it can drop
+  the failures: a failure you didn't capture costs a whole rerun to
+  read. Keep the failing tests' names and errors from the first run,
+  and rerun only the failing files.
 - Use the project's package manager to manipulate dependencies. NEVER
   change dependencies manually.
 - A question gets an answer, not an edit. When I ask a question,
@@ -61,6 +65,15 @@
   "documentation" as license for sections, tables, hedges, and padding
   to feel complete — it buries the point. Terse is the default, not
   extra effort.
+
+## Issues
+
+- A bug report explains the bug: what I see, what causes it (with
+  file:line evidence), and how to reproduce it, in the project's own
+  vocabulary. Never strip the cause; without it the issue explains
+  nothing.
+- Never write a fix, direction, or design question I haven't given. Fix
+  ideas go to chat as options and enter the issue only once I pick one.
 
 ## Fine-tuning
 
