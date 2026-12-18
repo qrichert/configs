@@ -68,7 +68,7 @@ endfunction
 
 " Leader mappings.
 nnoremap <Leader><Leader> <C-^>
-nnoremap <Leader>w <Cmd>w<CR>
+nnoremap <Leader>w <Cmd>setlocal wrap!<CR>
 nnoremap <Leader>q <Cmd>call <SID>CloseBuffer()<CR>
 nnoremap <Leader>Q <Cmd>%bd!<Bar>e#<Bar>bd#<CR>
 nnoremap <Leader>B <Cmd>windo set scrollbind! cursorbind!<CR>
