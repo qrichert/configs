@@ -298,10 +298,17 @@ became "each screen keeps its layout", each costing a wasted turn.
 
 ## Changing direction mid-turn
 
-When the user redirects while Codex works, stop the turn at once
-(`TaskStop`), check `git status` (clean, or note what Codex left), and
-resend the corrected prompt. Early stops are cheap; letting a wrong
-turn finish is not.
+Stop a running turn only when the user's message makes its work wrong
+(they contradict the task it is doing): stop it at once (`TaskStop`),
+check `git status` (clean, or note what Codex left), and resend the
+corrected prompt. Early stops are cheap; letting a wrong turn finish
+is not.
+
+A message that adds work (another check, another skill to use, one
+more requirement) is not a redirect: let the turn finish and send the
+addition as the next turn. Stopping throws the turn's progress away.
+(A plan-revision turn was once killed to fold in "also check shadcn
+components"; the user: "i did not redirect you".)
 
 `codex queue --thread <id> --message …` does not reach a running
 `codex exec` turn (tested in v0.171: queued fine, never seen by the
