@@ -110,6 +110,21 @@ chosen guarantees as well as their implementation. Resolve actionable
 findings and update the plan. Do not treat the plan's stated intent as
 evidence that a potential regression is acceptable.
 
+Stop reviewing the plan once a full round yields no plan-level finding.
+A finding is plan-level when its fix changes what gets built: the data
+model or migrations, an API or schema contract, an owner or boundary,
+lock order or strength, the commit split, or a product decision or
+accepted risk that needs the user. Anything else is code-level: a local
+fix a test can pin. Plan review pays only for what is costly to change
+once code exists; code-level findings are cheaper and more reliable to
+catch in diff review, where they are concrete and testable, while prose
+invites one more speculative edge case every round. Record that round's
+code-level findings as short implementation notes in the commit they
+belong to, without another round or prose rewrites, and implement. Ask
+reviewers to tag each finding plan-level or code-level. A plan that
+grows into implementation detail (refetch order, fixture order) is code
+written in prose: a sign the loop ran past this point.
+
 Present the required high-level summary, link any written plan, and wait
 for explicit approval before implementing. A question, correction, or
 objection is not implementation approval. Update the canonical plan,
