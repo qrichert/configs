@@ -14,6 +14,7 @@ set relativenumber          " Show line numbers relative to cursor.
 set cursorline              " Highlight current line.
 
 set nowrap                  " Do not wrap long lines (scroll instead).
+set linebreak               " Wrap at word boundaries when wrapping is enabled.
 set scrolloff=5             " Minimum number of rows to keep around cursor.
 set sidescrolloff=5         " Minimum number of columns to keep around cursor.
 
