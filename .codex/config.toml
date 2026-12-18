@@ -16,3 +16,10 @@ memories = true
 
 [notice]
 hide_rate_limit_model_nudge = true
+
+[marketplaces.wakatime]
+source_type = "git"
+source = "https://github.com/wakatime/codex-cli-wakatime.git"
+
+[plugins."codex-cli-wakatime@wakatime"]
+enabled = true
