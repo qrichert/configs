@@ -160,6 +160,19 @@ Codex drifts:
   user's OK. (A rate editor shipped with a bespoke one-line layout that
   sol built, astra reviewed twice and an E2E passed, because nobody
   looked at it rendered: "a major red flag and major failure".)
+- Screens the user didn't ask to change stay pixel-identical to the
+  commit before; a fix that can't keep them so stops and reports. A
+  turn that edits a shared component's markup or styles captures its
+  other screens against HEAD in that same turn, not only in the final
+  round. New UI goes on the new surface, not into a shared row. (A
+  paid price badge put into the shared detail-page author row, then a
+  review fix giving the author a 10rem minimum width, shifted Follow
+  on every public detail page: "you can't keep breaking ui like
+  that".)
+- Relay a review finding as its problem plus the constraint ("no
+  overflow at 390px; other screens unchanged"), never as the
+  reviewer's proposed mechanism. (The pilot relayed "give the author
+  a minimum width" verbatim, and sol applied it to a shared row.)
 - Before relaying a spec's questions to the user, drop every one whose
   answer wouldn't change the build, and say what each kept one
   decides. Never ask whether to support a case the design already
@@ -270,6 +283,13 @@ became "each screen keeps its layout", each costing a wasted turn.
 - Outward-facing actions (issue edits, comments) need the user's
   explicit approval in the current exchange before Codex is told to do
   them.
+- Send the user only the screens that changed or are new, as
+  before | after images in one folder, each listed by full path;
+  prove the rest identical by pixel difference instead of showing
+  them. (180 pairs in one folder and raw captures in another: "there
+  are too many and disseminated".)
+- Never commit with a known unintended visual difference, even after
+  an earlier OK: show it and ask first.
 - Verdict first, in short plain sentences: what works, what broke,
   what needs a decision. Judge Codex's code by maintainability (one
   owner per piece, few layers to read, no regression), never by line
