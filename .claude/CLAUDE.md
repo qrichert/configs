@@ -29,6 +29,10 @@
   and rerun only the failing files.
 - Use the project's package manager to manipulate dependencies. NEVER
   change dependencies manually.
+- Pin dependencies to release versions. A pin to a commit SHA or other
+  non-release ref needs a comment saying why (e.g. the fix it needs is
+  unreleased); without one, nobody can tell when the pin can go back to
+  a release.
 - A question gets an answer, not an edit. When I ask a question,
   including one that challenges something you did, answer in words:
   justify it with evidence or admit the mistake. NEVER edit, revert, or
