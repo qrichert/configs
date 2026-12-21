@@ -80,8 +80,9 @@ for nothing. Concrete models change between Codex releases: ask the
 user which ones fill each role if it is unclear.
 
 Today that is `gpt-6.3-astra` at `xhigh` for thinking turns and
-`gpt-6.1-sol` at `high` for mechanical ones. Never the 6.2 models: they
-burn about 40% more tokens. Pin these even when a session's history
+`gpt-6.2-sol` at `high` for mechanical ones (`gpt-6.1-sol` works too).
+Never `gpt-6.2-astra`: it burns about 40% more tokens. The ban is that
+one model's, not every 6.2: `gpt-6.2-sol` is fine. Pin these even when a session's history
 shows another model. Concrete models change between Codex releases: ask
 the user which ones fill each role if it is unclear.
 
@@ -100,6 +101,15 @@ on the Claude side after a finished step.
 
 `tokens used` in the log is the session's running total, not the
 turn's cost; subtract the previous turn's figure to get one turn.
+
+## Out of credits
+
+The user may have more than one Codex account, so "out of credits" is
+not a stop. `bunx --bun @loongphy/codex-auth list` shows the accounts
+and `switch <n>` changes the active one without signing out. Switch
+between turns, then rerun the failed turn: a session resumes under the
+other account. Never `codex logout` (re-login needs the user), and
+never spend a `reset` credit unasked.
 
 ## Guardrails
 
@@ -136,6 +146,18 @@ Codex drifts:
   restructuring what they didn't name), Codex says so and stops before
   implementing it. (Codex once started merging rows on the pilot's
   misreading without a word; the user wanted it to push back.)
+- Build what the user asked for, the way they asked for it. Triage
+  every review finding for scope before merit, per `issue-resolution`'s
+  "Out of scope" class: a fix is in scope only if, without it,
+  something the user asked for fails (path and file:line) or a written
+  project rule is broken (quoted). Anything else is a proposal: Codex
+  lists it by name with its cost and never folds it into the plan or
+  code on its own or the pilot's say-so. When the user specifies by
+  example ("like admin"), the example is the spec. (Asked for a ghost
+  user "just like admin", plan reviews piled on API hiding, picker
+  restrictions on 13 admins and deletion guards, each true on its
+  merits; nobody asked the user, and the commit grew from 40 to 700
+  lines.)
 - Keep the machine usable: the user works on it during the turn. Run
   test suites, builds, Playwright, browsers and databases under
   `nice -n 15`, one at a time, never several production builds side by
@@ -275,6 +297,15 @@ became "each screen keeps its layout", each costing a wasted turn.
 - When Codex writes test gates into a plan or spec, check them against
   the test budget before relaying, and have Codex fix them in the spec
   itself, or the next turn copies them back.
+- The pilot accepts no out-of-scope finding (same test as above). It
+  relays proposals to the user in the round they appear, a short batch
+  with each one's cost, never accumulated for the approval summary: a
+  hundred additions at the end of a long loop are unreviewable. When
+  the user challenges something, check it against their words first;
+  if they never asked for it, say so instead of defending it.
+- When a plan is cut back to scope, check that every removed block
+  maps to an item the user dropped. Cutting items must not cut the
+  worked-out precision of what stays.
 - Check cheap claims before relaying (a file line, an issue state,
   `git log -3`). Flag what only Codex can know, e.g. wording "approved"
   inside its session.
