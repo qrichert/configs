@@ -1133,6 +1133,29 @@ vim.lsp.config("lua_ls", {
   },
 })
 
+vim.lsp.config("yamlls", {
+  settings = {
+    yaml = {
+      schemas = {
+        -- Keep the patterns separate. In `yaml-language-server` 2.0.0,
+        -- schema lookup expands braces and lets `/**/` match zero
+        -- directories. The Kubernetes parser treats braces literally
+        -- and requires at least one directory for `/**/`.
+        kubernetes = {
+          "**/.k8s/*.yml",
+          "**/.k8s/*.yaml",
+          "**/.k8s/**/*.yml",
+          "**/.k8s/**/*.yaml",
+          "**/k8s/*.yml",
+          "**/k8s/*.yaml",
+          "**/k8s/**/*.yml",
+          "**/k8s/**/*.yaml",
+        },
+      },
+    },
+  },
+})
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspConfig", {}),
   callback = function(ev)
