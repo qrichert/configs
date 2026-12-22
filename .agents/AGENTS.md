@@ -16,6 +16,10 @@ A project's own `AGENTS.md` wins where it differs.
     (a test lands with the change it pins). Split only what you could
     revert alone, and never finer than the repo's earlier commits: read
     `git log --stat` before the first one and match their size.
+- NEVER rewrite Git history unless I explicitly tell you to, whether it
+  is pushed or not: no amend, rebase, squash, force push, or moving a
+  branch to other commits. Correct an earlier commit with a `fixup!` or
+  `amend!` commit on top, and leave the squashing to me.
 - When explicitly told to commit, run a full `git status` and
   `git log --oneline -3` right before, and commit only the requested
   changes. History and the index may have changed since.
