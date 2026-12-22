@@ -11,7 +11,8 @@ A project's own `AGENTS.md` wins where it differs.
     index vs working drift, etc.).
   - A commit is a revert unit: what you'd revert together stays together
     (a test lands with the change it pins). Split only what you could
-    revert alone.
+    revert alone, and never finer than the repo's earlier commits: read
+    `git log --stat` before the first one and match their size.
 - When explicitly told to commit, run a full `git status` and
   `git log --oneline -3` right before, and commit only the requested
   changes. History and the index may have changed since.
