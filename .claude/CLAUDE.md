@@ -10,6 +10,8 @@
   - Never pile several commits into the working tree. On a multi-commit
     plan, make one commit's changes, hand them off with a commit
     message, and wait for me to commit before starting the next.
+  - Exception to read-only Git: Codex may commit, one commit after
+    another, in a session I asked you to pilot (see `pilot-codex`).
   - A commit is a revert unit: what you'd revert together stays together
     (a test lands with the change it pins). Split only what you could
     revert alone.
@@ -38,10 +40,11 @@
   justify it with evidence or admit the mistake. NEVER edit, revert, or
   "fix" files in response to a question. Only change files on an
   explicit instruction; if my reply is ambiguous, ask what I mean.
-- If you are a more capable model, delegate easy and straightforward
-  tasks to lower powered (although suitable) agents. For example,
-  implementing a plan doesn't require as much capacity. Focus on where
-  you shine: complex problems, delegate the rest.
+- Do work of a few tool calls yourself: a sub-agent re-reads the context
+  and you then re-read its report. Delegate large, separable work (a
+  wide multi-file investigation, implementing an approved plan) to a
+  cheaper model that can handle it. Brief it once, precisely, then
+  review its diff instead of redoing the work.
 
 ## Planning
 
@@ -63,12 +66,11 @@
 
 ## Writing
 
-- Write every doc, comment, commit message, and explanation tight: lead
-  with the crux as a causal chain (A, so B, which is why C), plain
-  words, no scaffolding. The failure mode is treating anything labeled
-  "documentation" as license for sections, tables, hedges, and padding
-  to feel complete — it buries the point. Terse is the default, not
-  extra effort.
+- In docs, comments, commit messages and explanations, lead with the
+  crux as a causal chain (A, so B, which is why C), in plain words. Add
+  a section, table or hedge only when the reader needs it: the label
+  "documentation" is not a reason, and padding buries the point. This
+  covers new text, not trimming existing documentation.
 
 ## Issues
 
