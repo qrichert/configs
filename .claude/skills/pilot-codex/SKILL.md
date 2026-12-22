@@ -132,8 +132,7 @@ given").
 Put the standing rules in the first working prompt; repeat them only if
 Codex drifts:
 
-- Commits allowed, overriding the global "never commit" rule for this
-  work.
+- Commits allowed for this work, without asking before each one.
 - No history rewrites (rebase, reset, `--amend`, force push). Correct
   earlier commits only with `git commit --fixup=<sha>` or
   `--fixup=amend:<sha>`, never by hand-typing `fixup! <title>`:

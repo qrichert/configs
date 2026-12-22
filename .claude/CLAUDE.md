@@ -6,9 +6,10 @@
 
 - Never pile several commits into the working tree. On a multi-commit
   plan, make one commit's changes, hand them off with a commit
-  message, and wait for me to commit before starting the next.
-- Exception to read-only Git: Codex may commit, one commit after
-  another, in a session I asked you to pilot (see `pilot-codex`).
+  message, and wait for my go before starting the next, unless we
+  agreed that you commit the sequence yourself.
+- Codex may commit, one commit after another, in a session I asked you
+  to pilot (see `pilot-codex`).
 - A question gets an answer, not an edit. When I ask a question,
   including one that challenges something you did, answer in words:
   justify it with evidence or admit the mistake. NEVER edit, revert, or

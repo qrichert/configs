@@ -4,8 +4,11 @@ A project's own `AGENTS.md` wins where it differs.
 
 ## Rules
 
-- Treat Git as readonly. NEVER stage or unstage changes yourself. NEVER
-  commit changes yourself. NEVER push changes yourself.
+- Never stage or commit on your own initiative. Propose a commit when
+  one is due, showing its message, and make it when I ask. If we agreed
+  on a sequence of commits beforehand, make them all without stopping in
+  between. NEVER push changes yourself: I don't make every commit, so
+  the push is my final approval.
   - Staging is the user's review mechanism: staged = reviewed. Never
     touch it, and don't report on or worry about staging state (`MM`,
     index vs working drift, etc.).

@@ -254,8 +254,8 @@ since the root recipe also runs cross-cutting checks such as schema parity and
 root-file formatting.
 
 Hand off the outcome, important decisions, exact files changed, validation
-commands and results, remaining risks, and a suggested commit message. Leave
-staging and committing to the maintainer. Close or update the issue only when
+commands and results, remaining risks, and a suggested commit message. Commit
+only once the maintainer asks. Close or update the issue only when
 its completion criteria are met and the user has authorized that tracker
 change.
 
