@@ -106,11 +106,15 @@ plan, use an independent reviewer when delegation is available.
 Have the reviewer read the issue, applicable instructions, and current code
 before the plan, then assess correctness, scope, design, UX cost, simplicity,
 and relevant migration and validation concerns. Challenge the necessity of the
-chosen guarantees as well as their implementation. Resolve actionable
-findings and update the plan. Do not treat the plan's stated intent as
+chosen guarantees as well as their implementation. Triage every finding
+(below), resolve the in-scope ones and update the plan. Do not treat the plan's stated intent as
 evidence that a potential regression is acceptable.
 
-Stop reviewing the plan once a full round yields no plan-level finding.
+Stop reviewing the plan once a full round yields no plan-level finding,
+or after the third round, whichever comes first. Past three, put the
+remaining plan-level findings in the approval summary as decisions for
+the maintainer instead of running a fourth round, unless the maintainer
+asks for one.
 A finding is plan-level when its fix changes what gets built: the data
 model or migrations, an API or schema contract, an owner or boundary,
 lock order or strength, the commit split, or a product decision or
@@ -135,18 +139,43 @@ when present, when an approved decision changes.
 Apply this to every review, of the plan or of the diff, before changing
 anything. A finding is a claim to weigh, not an instruction.
 
-Classify each finding and write its class in the response:
+Classify each finding and write its class in the response. Check scope
+before merit: a finding can be true and still not wanted.
 
-- **New:** the decision it touches was never considered. Assess it on
-  its merits.
+- **Out of scope:** its fix adds behavior, a guard, a state, a special
+  case or hardening the user didn't ask for. It is a proposal: give it
+  to the user with its cost in the round it appears, and never fold it
+  into the plan or code. A fix is in scope only if, without it,
+  something the user asked for fails (name the path and file:line) or
+  a written project rule is broken (quote it). "Safer", "more robust",
+  "defense in depth" and "could race" don't qualify. When the user
+  specifies by example ("like admin"), the example is the spec: mirror
+  it and add nothing it lacks. (Asked for a ghost user "just like
+  admin", plan reviews added API hiding, picker restrictions on 13
+  admins and deletion guards, each true on its merits; the commit grew
+  from 40 to 700 lines, and the plan reached 1,574 lines where about
+  300 covered what the user asked, before the user saw any of it.)
+- **New:** an in-scope finding whose decision was never considered.
+  Assess it on its merits.
 - **Already decided:** it contradicts a decision recorded in the plan or
-  its review log. Name that decision, then state what is new: a
-  scenario, impact, or fact the decision did not consider. Restating the
-  risk more forcefully, or reproducing a case the decision already
-  accepted, is not new. With nothing new, decline and cite the recorded
-  reasoning.
+  its review log. A decision covers its class: every finding for which
+  its recorded rarity, impact and recovery reasoning still holds, not
+  only the cases it listed. Name that decision, then state what is new:
+  a worse impact, or a fact that breaks its recorded rarity, impact or
+  recovery reasoning. Restating the risk more forcefully or reproducing
+  an accepted case is not new. Another timing or path to the same
+  impact is not new unless it breaks that reasoning, for example by
+  making the case common. With nothing new, decline and cite the
+  recorded reasoning; don't put the same trade-off to the maintainer
+  again.
 - **Contradicts the maintainer:** escalate it to the maintainer; never
   silently accept or reject it.
+
+When cutting a plan back to scope, cut items, never the worked-out
+precision of what stays: schemas, paths, lock order, exact sequences,
+named tests. Every block removed must map to an item the user dropped.
+(A cut from 1,574 to 315 lines once dropped the detail of kept items
+along with the unwanted ones.)
 
 Conceding is never the default. If the "what is new" line cannot be
 filled in, the finding is declined. Record every decline and its reason
@@ -196,10 +225,27 @@ After fixing a finding, review that fix narrowly and rerun relevant
 validation. Repeat this focused loop for any new findings.
 Then review the complete final changeset against its base, including all earlier
 commits and review fixes. If the full review finds an actionable issue, fix it,
-review the fix narrowly, and repeat the full review. Hand off only after a full
-review has no actionable findings. Record concrete reasons for declined findings
+review the fix narrowly, and repeat the full review. Hand off once a full
+review has no actionable findings, or after the third full review of the
+commit (below). Record concrete reasons for declined findings
 in the plan, or in chat when no written plan is needed. A plan cannot by
 itself justify a user-visible failure or weakened invariant.
+
+Three full reviews per commit is the cap. Findings that survive three
+rounds of fixes usually point to a wrong owner or boundary, not to one
+more fix: each fix often adds a mechanism the next review attacks. Never
+start a fourth full review unless the maintainer asks for one. Fix the
+remaining local findings (a missing test, wording, a missed call site)
+and review those fixes narrowly. Take every finding whose fix would add
+a mechanism, state or coordination to the maintainer in one question
+covering its whole class: the cause, the worst impact and its recovery,
+and the options, either a change of owner or boundary (named) or
+accepting the class as a residual recorded in the plan's review log with
+its rarity, impact and recovery. The answer settles the class until a
+finding breaks its recorded reasoning (see "Already decided"). (One
+feature ran a dozen full reviews on one commit and seven on the next:
+each round found another client-cache timing case, each fix opened the
+next, and the maintainer settled the same trade-off three times.)
 
 As the final step before every hand-off, run `just lint` from the
 repository root and report its result. It is the only accepted lint gate:
