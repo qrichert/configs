@@ -1,19 +1,24 @@
 ---
 name: pilot-codex
 description: Drive a Codex CLI session turn by turn on the user's behalf (relay prompts, read results, report back), resuming the session the user gives or creating one when none is given. Use when the user asks Claude to pilot, drive, relay to, or "ask" a Codex session, usually given a `codex resume <id>` line.
+model: opus
+effort: high
 ---
 
 # Pilot Codex
 
-The user can't reach Codex remotely and has few Claude tokens left, so
-Claude relays: Codex does the heavy reasoning and coding, Claude writes
-prompts, checks claims, and reports. Every Claude token spent on Codex
-logs or re-verification is waste, so read only Codex's final message.
+The user can't reach Codex remotely, so Claude relays: Codex does the
+heavy reasoning and coding, Claude writes prompts, checks claims, and
+reports. Read only Codex's final message: its logs are long and add
+little to it.
 
 ## Pilot model
 
-Opus at medium or high effort. xhigh burns thinking on relay turns; a
-weaker model lets bad Codex plans through.
+Opus at high effort. xhigh burns thinking on relay turns; a weaker
+model lets bad Codex plans through. This skill's header sets both, but
+only for the turn that loads it, and turns woken by Codex finishing use
+the session's own settings. If those differ, ask the user once, at the
+start, to run `/model opus` or `/effort high`.
 
 ## One turn
 
@@ -76,15 +81,14 @@ Match the model to the turn's work. Design, planning and review turns
 get the big model at high effort, because a weak model lets bad
 decisions through. Mechanical turns (implementing an approved plan,
 applying fixups) get the smaller model, where the big one burns tokens
-for nothing. Concrete models change between Codex releases: ask the
-user which ones fill each role if it is unclear.
+for nothing.
 
-Today that is `gpt-6.3-astra` at `xhigh` for thinking turns and
+As of 2026-12-22: `gpt-6.3-astra` at `xhigh` for thinking turns and
 `gpt-6.2-sol` at `high` for mechanical ones (`gpt-6.1-sol` works too).
-Never `gpt-6.2-astra`: it burns about 40% more tokens. The ban is that
-one model's, not every 6.2: `gpt-6.2-sol` is fine. Pin these even when a session's history
-shows another model. Concrete models change between Codex releases: ask
-the user which ones fill each role if it is unclear.
+Don't use `gpt-6.2-astra`, which burns about 40% more tokens. Use these
+even when a session's history shows another model. Concrete models
+change between Codex releases: ask the user which ones fill each role
+if it is unclear.
 
 `resume` uses the config default, not the session's model, so pass
 `-m` and `model_reasoning_effort` on every turn, the first included.
@@ -144,8 +148,7 @@ Codex drifts:
 - The pilot's context is not the user's word. When a pilot instruction
   goes beyond the quoted user words (merging, removing, relabeling,
   restructuring what they didn't name), Codex says so and stops before
-  implementing it. (Codex once started merging rows on the pilot's
-  misreading without a word; the user wanted it to push back.)
+  implementing it.
 - Build what the user asked for, the way they asked for it. Triage
   every review finding for scope before merit, per `issue-resolution`'s
   "Out of scope" class: a fix is in scope only if, without it,
@@ -153,24 +156,19 @@ Codex drifts:
   project rule is broken (quoted). Anything else is a proposal: Codex
   lists it by name with its cost and never folds it into the plan or
   code on its own or the pilot's say-so. When the user specifies by
-  example ("like admin"), the example is the spec. (Asked for a ghost
-  user "just like admin", plan reviews piled on API hiding, picker
-  restrictions on 13 admins and deletion guards, each true on its
-  merits; nobody asked the user, and the commit grew from 40 to 700
-  lines.)
+  example ("like admin"), the example is the spec.
 - Keep the machine usable: the user works on it during the turn. Run
   test suites, builds, Playwright, browsers and databases under
   `nice -n 15`, one at a time, never several production builds side by
   side, and stop what you start. Niceness is the only throttle: leave
   worker counts at the runner's default, because `nice` already keeps
   the machine responsive and a worker cap (e.g. one Playwright worker)
-  only stretches the run. Pixel
-  comparisons across commits build one commit at a time. (A turn that
-  built four commits and ran parallel suites once filled a laptop's RAM
-  and swap and made it unusable.)
+  only stretches the run. Pixel comparisons across commits build one
+  commit at a time.
 - A "make these match" change starts with a sweep: find every copy of
   the pattern (classes, bespoke markup, loading skeletons) and list any
-  left out with the reason. Never scope to the sites the user named.
+  left out with the reason. Change only the copies the user named until
+  they approve the rest.
 - A UI change is verified by pixel comparison against the commit before
   it, for every touched screen, loaded and loading, at desktop and
   390px, with intended differences listed one by one. jsdom has no
@@ -179,22 +177,18 @@ Codex drifts:
   components, labels, descriptions, hints, popups, footer); a bespoke
   layout is never an option to offer. The pilot looks at every
   screenshot, sends them to the user, and commits UI only after the
-  user's OK. (A rate editor shipped with a bespoke one-line layout that
-  sol built, astra reviewed twice and an E2E passed, because nobody
-  looked at it rendered: "a major red flag and major failure".)
+  user's OK, because reviews and E2E can pass on a layout nobody has
+  looked at.
 - Screens the user didn't ask to change stay pixel-identical to the
   commit before; a fix that can't keep them so stops and reports. A
   turn that edits a shared component's markup or styles captures its
   other screens against HEAD in that same turn, not only in the final
-  round. New UI goes on the new surface, not into a shared row. (A
-  paid price badge put into the shared detail-page author row, then a
-  review fix giving the author a 10rem minimum width, shifted Follow
-  on every public detail page: "you can't keep breaking ui like
-  that".)
+  round. New UI goes on the new surface, not into a shared row, which
+  would shift every other screen that renders it.
 - Relay a review finding as its problem plus the constraint ("no
   overflow at 390px; other screens unchanged"), never as the
-  reviewer's proposed mechanism. (The pilot relayed "give the author
-  a minimum width" verbatim, and sol applied it to a shared row.)
+  reviewer's proposed mechanism: Codex applies a mechanism as written,
+  even to a shared component.
 - Before relaying a spec's questions to the user, drop every one whose
   answer wouldn't change the build, and say what each kept one
   decides. Never ask whether to support a case the design already
@@ -202,88 +196,62 @@ Codex drifts:
 
 ### Test budget
 
-Codex runs targeted tests only; full suites go through the pilot, so
-test time is never free. This is not about lowering quality, it is
-about not doing wasteful stuff: every test that proves the change
-runs, but nothing runs twice, before the code settles, or beyond what
-the change touches. (A turn once spent 2 hours on a 16-spec E2E
-sweep, run before a pending review that would force it again; another
-ran every gate twice because lint came last.)
+Every test that proves the change runs, but nothing runs twice, before
+the code settles, or beyond what the change touches. Codex runs targeted
+tests only; broad runs go through the pilot. Every report gives each
+test run's wall time.
 
-- Targeted tests: those covering the changed behavior, plus every test
-  Codex writes or must fix, as often as iterating needs. For E2E that
-  means cases, not files: `--grep` on the cases that prove new
-  behavior. An existing case whose only change is routing through a
-  helper those new cases already prove (e.g. "open the settings page
-  first") is not run locally: list it as not run, for the user. (Moving
-  a form once dragged ~75 rerouted cases into local runs; E2E became
-  most of the feature's wall time and re-proved one helper.)
+**Implementation and fix turns.** Gate each one with the project's lint
+(e.g. `just lint`), then the test files the turn touched or that cover
+the changed behavior, named explicitly: `just test <file>` for the web,
+test modules or classes for the backend. A prompt never prescribes more
+than that: not `--changed`, not "the modules you touched or reached",
+not a suite. Where shared modules are imported everywhere, those are
+broad runs.
+
+- Targeted tests are those covering the changed behavior, plus every
+  test Codex writes or must fix, as often as iterating needs.
+- Lint rewrites files, so it runs before the last targeted run and
+  before any broad run.
+- New or changed tests run while they are written; a characterization
+  test runs on the old code before review.
 - An edit needs no test only where typecheck covers it (a URL built by
-  a typed helper with its own unit test); a hand-edited string needs
-  its targeted test.
-- New or changed tests run while they are written: a characterization
-  runs on the old code before review.
-- Lint rewrites files, so a run before it is wasted: always run the
-  project's lint (e.g. `just lint`) right before any full suite, and
-  before the last targeted run. Don't rerun a passing test unless a
-  later step changed what it covers.
-- Codex never runs a full suite (backend, web, E2E). It asks for one in
-  its report; the pilot approves it for Codex's next turn, or runs it
-  itself (`nice -n 15`, output to a file, read only the summary) and
-  forwards the failures.
-- Gate every implementation and fix turn with the test files the turn
-  touched (or that cover the changed behavior), named explicitly:
-  `just test <file>` for the web, the touched test modules or classes
-  for the backend. Never write `--changed`, "the modules you touched
-  or reached", or any suite into a turn's gates: in a codebase where
-  shared modules are imported everywhere, those are broad runs, not
-  targeted ones. (Putting web `--changed` and "every backend module
-  touched or reached" into nearly every implementation and fix prompt
-  ran 4,000–5,000 web tests and 1,000–2,000 backend tests per turn for
-  days, and overheated the user's laptop: "isn't that a rule repeated
-  many times".)
-- A full suite needs a reason the targeted runs can't cover: "at most
-  one" is a cap, not a default. Tests break only through what they
-  import, so where the runner can follow imports, the final gate is
-  the affected set, not the full suite (Vitest's `--changed` runs
-  every test importing a changed file, directly or not). That affected
-  set is itself a broad run: once per feature at most, last, after
-  review settles, with the user's go, in place of a full run, never
-  per turn. A full run is
-  justified only where reach bypasses imports: files read at runtime
-  (shared case files, fixtures), test setup or config, dependency
-  upgrades; and, for runners with no such flag (Django), changes to
-  widely shared code such as models or migrations. Say which reason
-  applies when proposing one. (A full web run after a two-caller
-  signature change took 6 minutes and found nothing that lint's
-  typecheck and three test files hadn't.)
-- A justified "full run" means the rest of the suite, not all of it:
-  run only the modules that haven't passed on the current code, and
-  list the ones that already did (from the turn's logs) to subtract
-  them. (A full backend run once restarted 2,000 tests that had passed
-  minutes before, to reach the 1,200 that never ran.)
-- When a full run is justified: at most one per suite, last, after
-  review settles. A second only when substantial, deep failures make
-  rerunning everything the better bet. Full E2E only on the user's go;
-  otherwise list it as not run, for the user. Never trigger CI
-  workflows (e.g. `gh workflow run`): CI time is limited and the user
-  spends it.
-- Order gates by cost and by how likely a later edit throws them away.
-  The implementation turn runs lint and the touched test files (backend
-  and web), never the affected set or `--changed`. E2E cases and
-  screen captures run once per
-  commit, after the reviews and their fixes settle, in the same final
-  step as any justified full suite; never in the implementation turn,
-  since a review fix in the code they cover would force a rerun.
-  After that, rerun an E2E case only if a later edit touches what it
-  covers. (A change once ran its E2E cases before review, then again
-  after the review fix.)
-- Checkouts on one machine share the E2E ports. Before E2E, check the
-  ports themselves (`lsof -i :<port>`), not process names. If another
-  run holds them, wait in one blocking loop capped at ~15 minutes, then
-  skip and report E2E pending.
-- Every report gives each test run's wall time.
-- Prompts never prescribe test runs beyond the targeted ones.
+  a typed helper with its own unit test). A hand-edited string needs its
+  targeted test.
+- Don't rerun a passing test unless a later step changed what it covers.
+
+**Once per commit, after the reviews and their fixes settle.** Run E2E
+cases and screen captures here, never in the implementation turn, since
+a review fix in the code they cover would force a rerun.
+
+- Run the cases that prove new behavior (`--grep`), not whole files.
+- A case whose only change is routing through a helper those cases
+  already prove is not run: list it as not run, for the user.
+- Afterwards, rerun a case only if a later edit touches what it covers.
+- Checkouts on one machine share the E2E ports. Check the ports
+  themselves (`lsof -i :<port>`), not process names. If another run
+  holds them, wait in one blocking loop capped at ~15 minutes, then skip
+  and report E2E pending.
+
+**Broad runs.** Codex never starts one unasked. It asks in its report
+and says what the targeted runs can't cover. The pilot approves it for
+the next turn, or runs it itself (`nice -n 15`, output to a file, read
+only the summary) and forwards the failures.
+
+- Tests break only through what they import, so where the runner can
+  follow imports, the final gate is the affected set (Vitest's
+  `--changed`), in place of a full suite: at most once per feature,
+  last, after review settles, with the user's go.
+- A full suite is justified only where reach bypasses imports: files
+  read at runtime (shared case files, fixtures), test setup or config,
+  dependency upgrades, and, for runners that can't follow imports
+  (Django), widely shared code such as models or migrations.
+- Run it last, at most once per suite, and only on the modules that
+  haven't passed on the current code; list the ones that have. A second
+  run needs substantial, deep failures.
+- Full E2E runs only on the user's go; otherwise list it as not run.
+- Never trigger CI workflows (e.g. `gh workflow run`): CI time is
+  limited and the user spends it.
 
 ### Quote the user
 
@@ -316,9 +284,7 @@ became "each screen keeps its layout", each costing a wasted turn.
   them.
 - Send the user only the screens that changed or are new, as
   before | after images in one folder, each listed by full path;
-  prove the rest identical by pixel difference instead of showing
-  them. (180 pairs in one folder and raw captures in another: "there
-  are too many and disseminated".)
+  prove the rest identical by pixel difference instead of showing them.
 - Never commit with a known unintended visual difference, even after
   an earlier OK: show it and ask first.
 - Verdict first, in short plain sentences: what works, what broke,
@@ -337,11 +303,7 @@ became "each screen keeps its layout", each costing a wasted turn.
   the plan as short implementation notes in their commit, without a
   triage round or prose rewrites, and diff review catches the rest,
   where findings are concrete and testable. Plan review pays only for
-  what is costly to change once code exists. (#3's comments plan ran
-  nine rounds: R1–R8 changed lock order, boundaries, the admin and the
-  commit split, R9 found only refetch order, fixture order and a
-  pre-existing bug, and the plan had doubled to 1,300 lines of code
-  written in prose. The rule stops at R9.)
+  what is costly to change once code exists.
 
 ## Changing direction mid-turn
 
@@ -354,8 +316,6 @@ is not.
 A message that adds work (another check, another skill to use, one
 more requirement) is not a redirect: let the turn finish and send the
 addition as the next turn. Stopping throws the turn's progress away.
-(A plan-revision turn was once killed to fold in "also check shadcn
-components"; the user: "i did not redirect you".)
 
 `codex queue --thread <id> --message …` does not reach a running
 `codex exec` turn (tested in v0.171: queued fine, never seen by the
