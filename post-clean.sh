@@ -14,3 +14,9 @@ if [[ -d ~/.claude/skills ]]; then
         rm "$skill_link"
     done
 fi
+
+# Remove the built Codex instructions.
+if [[ -f ~/.codex/AGENTS.override.md ]]; then
+    [[ -n $DEEZ_VERBOSE ]] && echo "Remove Codex instructions."
+    rm ~/.codex/AGENTS.override.md
+fi

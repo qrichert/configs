@@ -1,4 +1,4 @@
-# Global instructions (all projects)
+# Codex-only instructions (all projects)
 
 ## Working Style
 
@@ -52,21 +52,10 @@ reasoning, no side quests.
 
 ## Rules
 
-- Treat Git as readonly. NEVER stage or unstage changes yourself. NEVER
-  commit changes yourself. NEVER push changes yourself.
-  - Staging is the user's review mechanism: staged = reviewed. Never
-    touch it, and don't report on or worry about staging state (`MM`,
-    index vs working drift, etc.).
-  - A commit is a revert unit: what you'd revert together stays together
-    (a test lands with the change it pins). Split only what you could
-    revert alone.
-- Never start the Docker daemon; only use it if already running.
 - Never add a dependency without my explicit approval for that
   dependency. Name it when requesting approval. General approval of a
   plan or implementation does not count, even if the dependency appears
   in the plan.
-- Use the project's package manager to manipulate dependencies. NEVER
-  change dependencies manually.
 - Create and install user skills in `~/.agents/skills` unless I
   explicitly request another location.
 - If you are a more capable model, delegate easy and straightforward
@@ -77,12 +66,6 @@ reasoning, no side quests.
   reviews, keep session persistence enabled, save the session ID and
   working directory alongside the assessment, and resume that session
   for follow-up questions. Use an ephemeral session only if I ask.
-
-## Code
-
-- Respect the stepdown rule: the code should be readable from top to
-  bottom, descending from higher-level concepts to lower-level details.
-  A caller function should always reside above the callee function.
 
 ## Git
 
@@ -95,9 +78,3 @@ reasoning, no side quests.
 - Breaking changes should include a `BREAKING CHANGE:` note.
 - Conventional Commit format. First letter of title capitalized, space
   after commas in scope (e.g., `feat(backend, frontend): Foo bar baz`).
-
-## Fine-tuning
-
-- `except A, B:` (the comma form without parentheses, no `as`) is valid
-  in Python 3.14 via PEP 758. Don't flag it as `SyntaxError`, don't even
-  check, argue, or mention it.

@@ -45,3 +45,14 @@ for skill_directory in ./.agents/skills/*; do
     [[ -n $DEEZ_VERBOSE ]] && echo "Share agent skill with Claude: ${skill_directory##*/}."
     ln -sfn "$skill_directory" "$skill_link"
 done
+
+# Build Codex's global instructions. Codex reads a single global file
+# and doesn't expand imports (unlike Claude's `@path`), so join the
+# shared instructions and the Codex-only ones. It loads the override
+# instead of `AGENTS.md`, which can then hold only the Codex-only ones.
+[[ -n $DEEZ_VERBOSE ]] && echo "Build Codex instructions."
+{
+    cat ~/.agents/AGENTS.md
+    echo
+    cat ~/.codex/AGENTS.md
+} > ~/.codex/AGENTS.override.md
