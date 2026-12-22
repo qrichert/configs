@@ -37,5 +37,6 @@ a historical tag.
   and other changes with no user-facing impact.
 
 By default, return the complete tag message in a copyable code block. Drafting
-or revising the text authorizes only read-only Git inspection. Creating,
-pushing, or publishing a tag requires separate authorization and may trigger CI.
+or revising the text authorizes only read-only Git inspection. Creating a tag
+requires separate authorization. Leave pushing and publishing it to the user:
+the push is their final approval and may trigger CI.

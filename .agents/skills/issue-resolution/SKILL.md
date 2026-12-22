@@ -27,17 +27,16 @@ without establishing that the requested behavior requires it.
 Questions about the work or this workflow call for a direct answer. Discussion
 alone does not restart planning or authorize implementation changes.
 
-## High-Level Summary (Always Required)
+## High-Level Summary
 
-Always include a concise, self-contained high-level summary in chat when
+Include a concise, self-contained high-level summary in chat when
 presenting a proposed resolution, requesting approval, or handing off the
 result. This applies in Plan mode and when a full written plan is omitted.
 Explain the problem, what will change and why, the resulting behavior,
 and any material decision or tradeoff the maintainer needs to assess.
 
 A plan file, its path, or a task checklist never replaces this summary.
-When the proposal changes, summarize what changed and why. The full plan
-may be optional under the rules below; the summary is never optional.
+When the proposal changes, summarize what changed and why.
 
 ## Model Selection and Delegation
 
@@ -150,11 +149,7 @@ before merit: a finding can be true and still not wanted.
   a written project rule is broken (quote it). "Safer", "more robust",
   "defense in depth" and "could race" don't qualify. When the user
   specifies by example ("like admin"), the example is the spec: mirror
-  it and add nothing it lacks. (Asked for a ghost user "just like
-  admin", plan reviews added API hiding, picker restrictions on 13
-  admins and deletion guards, each true on its merits; the commit grew
-  from 40 to 700 lines, and the plan reached 1,574 lines where about
-  300 covered what the user asked, before the user saw any of it.)
+  it and add nothing it lacks.
 - **New:** an in-scope finding whose decision was never considered.
   Assess it on its merits.
 - **Already decided:** it contradicts a decision recorded in the plan or
@@ -174,8 +169,6 @@ before merit: a finding can be true and still not wanted.
 When cutting a plan back to scope, cut items, never the worked-out
 precision of what stays: schemas, paths, lock order, exact sequences,
 named tests. Every block removed must map to an item the user dropped.
-(A cut from 1,574 to 315 lines once dropped the detail of kept items
-along with the unwanted ones.)
 
 Conceding is never the default. If the "what is new" line cannot be
 filled in, the finding is declined. Record every decline and its reason
@@ -184,7 +177,9 @@ in the plan's review log, or in chat when no written plan is needed.
 ## Implement and Validate
 
 Follow the approved plan within its locked scope. Preserve unrelated work.
-Never stage, unstage, commit, push, revert, or discard the maintainer's work.
+Never stage, unstage, revert, or discard the maintainer's own changes. Commit
+only when asked, and never push.
+
 If the code reveals a conflicting internal API, wrong ownership boundary,
 unexpected scope expansion, or a new product decision, stop the affected work,
 explain the finding, and revise the plan or seek a decision before proceeding.
@@ -197,10 +192,10 @@ add no distinct coverage. Tests of unchanged framework guarantees need a
 concrete change-specific risk. Factor genuinely repeated test setup or waits
 according to the project's conventions, without building a generic harness.
 
-Run validation proportionate to the change: narrow tests, compatibility checks
-implied by the diff, then affected lint or type checks. Report exact commands
-and results. Broaden testing only for a concrete remaining risk or required
-gate.
+Run validation proportionate to the change: affected type checks, then narrow
+tests and the compatibility checks implied by the diff. Lint always runs in
+full (see "Review and Hand Off"). Report exact commands and results. Broaden
+testing only for a concrete remaining risk or required gate.
 
 ## Review and Hand Off
 
@@ -242,16 +237,17 @@ covering its whole class: the cause, the worst impact and its recovery,
 and the options, either a change of owner or boundary (named) or
 accepting the class as a residual recorded in the plan's review log with
 its rarity, impact and recovery. The answer settles the class until a
-finding breaks its recorded reasoning (see "Already decided"). (One
-feature ran a dozen full reviews on one commit and seven on the next:
-each round found another client-cache timing case, each fix opened the
-next, and the maintainer settled the same trade-off three times.)
+finding breaks its recorded reasoning (see "Already decided").
 
-As the final step before every hand-off, run `just lint` from the
-repository root and report its result. It is the only accepted lint gate:
-module-level or hand-picked lint commands are partial and never replace it,
-since the root recipe also runs cross-cutting checks such as schema parity and
-root-file formatting.
+Never hand off or commit unlinted code: it fails CI, and each commit should
+pass lint on its own. Run the project's full lint recipe (`just lint` where it
+exists) from the repository root on the final code and report its result. It is
+the only accepted lint gate: module-level or hand-picked lint commands are
+partial and never replace it, since the root recipe also runs cross-cutting
+checks such as schema parity and root-file formatting. Lint can rewrite files,
+so run it before the last test run; if code changes after that, lint again and
+rerun the tests the change affects. Only a repository without such a recipe
+uses the lint commands its own instructions document.
 
 Hand off the outcome, important decisions, exact files changed, validation
 commands and results, remaining risks, and a suggested commit message. Commit

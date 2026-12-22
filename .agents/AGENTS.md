@@ -19,6 +19,9 @@ A project's own `AGENTS.md` wins where it differs.
 - When explicitly told to commit, run a full `git status` and
   `git log --oneline -3` right before, and commit only the requested
   changes. History and the index may have changed since.
+- Every commit passes the project's full lint (e.g. `just lint`) on its
+  own: unlinted code fails CI. Lint can rewrite files, so run it before
+  the last test run.
 - Never start the Docker daemon; only use it if already running.
 - Keep the machine usable while you work: I use it at the same time, and
   unbounded test suites, builds and browsers fill RAM and swap and max

@@ -292,17 +292,19 @@ became "each screen keeps its layout", each costing a wasted turn.
   counts. If a recommendation flips, say plainly the earlier one was
   wrong.
 - Stop independent plan reviews once a full round yields no plan-level
-  finding. A finding is plan-level when its fix changes what gets
-  built: the data model or migrations, an API or schema contract, an
-  owner or boundary, lock order or strength, the commit split, or a
-  product decision or accepted risk that needs the user. Anything else
-  is code-level: a local fix a test can pin. Every review prompt asks
-  the reviewer to tag each finding plan-level or code-level, so the
-  stop is mechanical. Code-level findings from the last round go into
-  the plan as short implementation notes in their commit, without a
-  triage round or prose rewrites, and diff review catches the rest,
-  where findings are concrete and testable. Plan review pays only for
-  what is costly to change once code exists.
+  finding, or after the third round, whichever comes first; plan-level
+  findings still open then go to the user as decisions. A finding is
+  plan-level when its fix changes what gets built: the data model or
+  migrations, an API or schema contract, an owner or boundary, lock
+  order or strength, the commit split, or a product decision or accepted
+  risk that needs the user. Anything else is code-level: a local fix a
+  test can pin. Every review prompt asks the reviewer to tag each
+  finding plan-level or code-level, so the stop is mechanical.
+  Code-level findings from the last round go into the plan as short
+  implementation notes in their commit, without a triage round or prose
+  rewrites, and diff review catches the rest, where findings are
+  concrete and testable. Plan review pays only for what is costly to
+  change once code exists.
 
 ## Changing direction mid-turn
 

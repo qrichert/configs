@@ -21,13 +21,14 @@ choice.
 
 ## Step 1: Inventory
 
-- Source: if the mockup comes from Claude Design, read the design
-  under `project/` with the Artifact tool. If no artifact link
-  (`claude.ai/artifact/…`) was given, ask for one. Without the
-  Artifact tool, ask for an export of the design's files instead; a
-  screenshot loses the structure. Claude Design's bundled design
-  system may lag the codebase, so a control the mockup hand-rolls may
-  exist in the code: inventory the code, not the bundle.
+- Source: if the mockup comes from Claude Design, read the design's
+  files under `project/` with any tool you have that reads artifact
+  files. If no artifact link (`claude.ai/artifact/…`) was given, ask
+  for one. If none of your tools can read it, ask for an export of the
+  design's files instead; a screenshot loses the structure. Claude
+  Design's bundled design system may lag the codebase, so a control
+  the mockup hand-rolls may exist in the code: inventory the code, not
+  the bundle.
 - The rendered mockup, not just its source: markup alone doesn't show
   what the screen emphasizes.
 - Library, both layers: primitives (e.g., `components/ui/`) and app
