@@ -1,5 +1,10 @@
 # Use `cmd/ctrl+shift+,` to reload the configuration.
 
+# TODO: Remove `~/.config/fish/conf.d/ghostty-1.4.0-cwd.fish` once
+# new splits on macOS inherit the current directory without it.
+# The fix for hostnames with spaces (ghostty-org/ghostty#14970) is
+# planned for Ghostty 1.5.0, currently targeted for March 31, 2027.
+
 # We can't change `background` based on light/dark mode, that's why
 # we keep a customization of the default dark theme (only use case).
 # background = #060607
