@@ -57,7 +57,10 @@ and test wrappers. A user-requested narrower scope takes precedence.
   standalone CLIs, downloaded artifacts, and browser binaries installed
   by CI, container builds, task recipes, and provisioning. Review
   pinned versions and check that unpinned dependencies remain available
-  and compatible in the environments that install them.
+  and compatible in the environments that install them. When a base
+  image or runner moves to a new distribution release, packages named
+  with a version (for example `libgdal36`) are renamed: find every
+  place that installs them and update them together.
 
 ## Upgrade with the package manager
 
