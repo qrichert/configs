@@ -52,7 +52,7 @@ set softtabstop=-1          " Pressing `<Tab>` matches indentation width (`shift
 augroup UserFileTypes
   autocmd!
   autocmd FileType json setlocal colorcolumn=81
-  autocmd FileType markdown,text setlocal textwidth=72 colorcolumn=73 nosmartindent
+  autocmd FileType markdown,text,gitcommit setlocal textwidth=72 colorcolumn=73 nosmartindent
   autocmd FileType python setlocal colorcolumn=73,89
   autocmd FileType rust setlocal colorcolumn=73,101
   autocmd FileType vim setlocal colorcolumn=73
