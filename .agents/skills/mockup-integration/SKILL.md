@@ -30,7 +30,9 @@ choice.
   the mockup hand-rolls may exist in the code: inventory the code, not
   the bundle.
 - The rendered mockup, not just its source: markup alone doesn't show
-  what the screen emphasizes.
+  what the screen emphasizes. Claude Design's `.dc.html` files render
+  locally (Playwright on `file://`), though without the bundled
+  styles: enough for structure and hierarchy, not for values.
 - Library, both layers: primitives (e.g., `components/ui/`) and app
   components (the rest of `components/`, domain folders included).
   Read each candidate's props, variants, and tests, and the comment
@@ -48,8 +50,12 @@ Every piece of the mockup falls into one of three buckets:
 
 - **Keep: intent.** What is shown, its order and grouping, the
   hierarchy (what is emphasized relative to what), the copy, the
-  states, the alignment of figures, the responsive behavior. These are
-  why the mockup exists; losing them is under-copying. Keep what it
+  states, the alignment of figures, the responsive behavior, and each
+  control's type (a dropdown of known values stays a dropdown). What
+  it leaves out is intent too: a count it shows on some rows only, one
+  date column instead of two. These are why the mockup exists; losing
+  them is under-copying, and adding a column, badge or count it
+  doesn't show costs the space its layout counted on. Keep what it
   shows, not what it implies: its numbers and buttons are
   placeholders. What a figure means and what an action does come from
   the app's existing behavior, or are a decision to flag in the table;
